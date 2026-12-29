@@ -9,6 +9,9 @@ from gridfs import GridFS
 # Define the path to the collection directory
 collection_directory = "C:/Users/gnedu/Documents/GA Work/newTestFiles"
 
+# MongoDB documents can hold up to 16 MB. Keep some room for the name, type and time fields.
+MAX_DOCUMENT_BYTES = 16 * 1024 * 1024 - 64 * 1024
+
 # Get the current time
 current_time = datetime.now()
 
@@ -38,6 +41,7 @@ for subdir in next(os.walk(collection_directory))[1]:
     image_collection = db["imageTable"]
     json_collection = db["jsonTable"]
     video_collection = db["videoTable"]
+    audio_collection = db["audioTable"]
     html_collection = db["htmlTable"]
 
     # Traverse through all directories and sub-directories within the subdirectory
@@ -70,7 +74,7 @@ for subdir in next(os.walk(collection_directory))[1]:
 
                 # Use GridFS to store large files
                 if file_type in ["video", "audio"]:
-                    if len(file_data) > 16793598:
+                    if len(file_data) > MAX_DOCUMENT_BYTES:
                         fs = GridFS(db)
                         file_id = fs.put(file_data, filename=file, type=file_type, time=current_time,
                                          content_type="video/mp4")
@@ -94,9 +98,9 @@ for subdir in next(os.walk(collection_directory))[1]:
                 elif file_type == "html":
                     html_collection.insert_one(data)
                     print(f"{file_path} saved successfully in htmlTable!")
-                else:
-                    db.insert_one(data)
-                    print(f"{file_path} saved successfully in {subdir} collection!")
+                elif file_type == "audio":
+                    audio_collection.insert_one(data)
+                    print(f"{file_path} saved successfully in audioTable!")
 
         # Print a message when all files in the current directory have been saved
         print(f"All files in {root} saved successfully in their respective tables!")

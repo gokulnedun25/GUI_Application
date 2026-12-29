@@ -142,7 +142,7 @@ for i, image_obj in enumerate(image_file_objects):
 def show_popup(event):
     item = treeview.focus()
     if item:
-        image_index = int(item[1:]) - 1
+        image_index = treeview.index(item)
         selected_json_data = json_data_list[image_index]
 
         # Create a new top-level window for the pop-up
@@ -152,7 +152,11 @@ def show_popup(event):
         image_label = tk.Label(popup_window, image=listbox_images[image_index])  # Use the stored reference
         image_label.pack(pady=10)
         # Convert the JSON data to a flattened string without formatting
-        json_text_content = '\n'.join(flatten_json(json.loads(selected_json_data)))
+        try:
+            json_text_content = '\n'.join(flatten_json(json.loads(selected_json_data)))
+        except json.JSONDecodeError:
+            # The image has no matching JSON record, so show the message as it is
+            json_text_content = selected_json_data
 
         # Create a Text widget for the JSON data with a border
         json_text = tk.Text(popup_window, wrap=tk.WORD, height=10, width=50, bd=1, relief=tk.SOLID)

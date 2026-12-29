@@ -1,10 +1,10 @@
 # Multimedia Collection Manager
 
-A Python tool that sorts folders of images, video, HTML and JSON into MongoDB, then shows each image next to its matching JSON record in a desktop gallery.
+A Python tool that sorts folders of images, video, audio, HTML and JSON into MongoDB, then shows each image next to its matching JSON record in a desktop gallery.
 
 ## What it does
 
-- **Sorts files by type.** Each subfolder becomes its own MongoDB database, with separate collections for images, video, HTML and JSON.
+- **Sorts files by type.** Each subfolder becomes its own MongoDB database, with separate collections for images, video, audio, HTML and JSON.
 - **Handles large files.** Video and audio files over about 16 MB, MongoDB's document limit, go into GridFS.
 - **Matches images to their data.** It searches nested JSON for the record that refers to each image.
 - **Shows the results.** Two Tkinter viewers display the images with their ID, type, date, sender and text.
@@ -57,8 +57,7 @@ An image is matched when a JSON record has a `photo` value of `photos/<file name
 
 ## Current limits
 
-- Audio files under about 16 MB can't be saved yet.
-- The thumbnail viewer can't open an image that has no matching JSON record.
+- The thumbnail viewer shows only a strip of each image in its list. Select a row to see the full thumbnail.
 - Paths and database names are set in the code.
 
 ## Tools
