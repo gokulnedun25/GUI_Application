@@ -1,38 +1,66 @@
-# GUI_Application
-
 # Multimedia Collection Manager
 
-Organize and explore your multimedia files effortlessly with the Multimedia Collection Manager. This Python-based tool seamlessly integrates with MongoDB to provide a structured and efficient solution for managing images, videos, audio files, HTML, and JSON data.
+A Python tool that sorts folders of images, video, HTML and JSON into MongoDB, then shows each image next to its matching JSON record in a desktop gallery.
 
-## Overview
+## What it does
 
-The Multimedia Collection Manager automates the process of creating collections for each subdirectory within a specified directory. It intelligently categorizes files based on their types, ensuring a well-organized multimedia repository. With support for various file formats and MongoDB integration, managing and retrieving multimedia content has never been easier.
+- **Sorts files by type.** Each subfolder becomes its own MongoDB database, with separate collections for images, video, HTML and JSON.
+- **Handles large files.** Video and audio files over about 16 MB, MongoDB's document limit, go into GridFS.
+- **Matches images to their data.** It searches nested JSON for the record that refers to each image.
+- **Shows the results.** Two Tkinter viewers display the images with their ID, type, date, sender and text.
 
-## Features
+## Files
 
-- **Automated Organization:** Automatically create collections for subdirectories and categorize files by type.
-- **MongoDB Integration:** Leverage MongoDB for efficient storage and retrieval of multimedia files and associated metadata.
-- **GridFS Support:** Efficiently handle large video and audio files using GridFS for optimal storage.
-- **Interactive Gallery View:** Explore images and associated JSON data through a Tkinter-based web interface, providing a user-friendly gallery view.
+| File | What it does |
+|---|---|
+| `Sorting_Code/sortCode.py` | Reads the folders and loads the files into MongoDB |
+| `JSON_Mapping/JSONMappingCode.py` | Finds the JSON record for one image and prints it |
+| `GUI/gui.py` | Shows images beside their JSON, 10 per page |
+| `GUI/galleryViewGUI.py` | Shows thumbnails, and opens an image with its data when you select it |
 
-## Technologies Used
+## Run it
 
-List the main technologies, frameworks, and libraries used in your project. For example:
+You need Python 3 and MongoDB running locally on port 27017. Tkinter comes with most Python installs.
 
-- Python
-- Flask
-- MongoDB
-- Tkinter (for GUI)
-- GridFS (for large file storage)
+1. Install the packages:
 
-## Getting Started
+   ```
+   pip install pymongo pillow
+   ```
 
-1. Clone the repository.
-2. Install dependencies (`pymongo`, `Pillow`, `tk`, etc.).
-3. Configure MongoDB connection details in the script.
-4. Run the script to populate the database with multimedia files.
+2. In `Sorting_Code/sortCode.py`, set `collection_directory` to your main folder. Put each collection in its own subfolder, for example:
 
-## Usage
+   ```
+   my_files/
+     my_collection/
+       photo_1.jpg
+       result.json
+   ```
 
-Explore the web-based interface to view images in a gallery format, accompanied by associated JSON data. The manager handles the automatic organization of files, making it easy to manage and retrieve multimedia content.
+3. Load the files:
 
+   ```
+   python Sorting_Code/sortCode.py
+   ```
+
+4. In `GUI/gui.py`, change `NewJsonTesting` to the name of your subfolder, then open the viewer:
+
+   ```
+   python GUI/gui.py
+   ```
+
+   The same setting is in `GUI/galleryViewGUI.py`.
+
+## JSON format
+
+An image is matched when a JSON record has a `photo` value of `photos/<file name>`, or a `thumbnail` value of `video_files/<file name>`. The viewers read one JSON file per database.
+
+## Current limits
+
+- Audio files under about 16 MB can't be saved yet.
+- The thumbnail viewer can't open an image that has no matching JSON record.
+- Paths and database names are set in the code.
+
+## Tools
+
+Python, MongoDB, GridFS, PyMongo, Tkinter, Pillow
